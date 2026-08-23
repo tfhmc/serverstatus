@@ -1,15 +1,7 @@
 {
-  "name": {
-    "zh-CN": "ServerStatus · Komari",
-    "zh-TW": "ServerStatus · Komari",
-    "en": "ServerStatus for Komari"
-  },
+  "name": "ServerStatus · Komari",
   "short": "ServerStatus",
-  "description": {
-    "zh-CN": "为 Komari 原生移植的经典 ServerStatus 紧凑表格主题。",
-    "zh-TW": "為 Komari 原生移植的經典 ServerStatus 緊湊表格主題。",
-    "en": "A native Komari port of the classic compact ServerStatus table theme."
-  },
+  "description": "A native Komari port of the classic compact ServerStatus table theme.",
   "version": "1.0.18",
   "author": "tfhmc&chatgpt",
   "url": "https://github.com/tfhmc/serverstatus",

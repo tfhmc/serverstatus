@@ -10,7 +10,7 @@
     "zh-TW": "為 Komari 原生移植的經典 ServerStatus 緊湊表格主題。",
     "en": "A native Komari port of the classic compact ServerStatus table theme."
   },
-  "version": "1.0.16",
+  "version": "1.0.17",
   "author": "tfhmc&chatgpt",
   "url": "https://github.com/tfhmc/serverstatus",
   "preview": "preview.png",

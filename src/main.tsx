@@ -20,6 +20,7 @@ import { routes } from "./routes";
 import Loading from "./components/loading";
 import { PublicInfoProvider } from "./contexts/PublicInfoContext";
 import { PublicDataProviders } from "./contexts/PublicDataProviders";
+import { clearLegacyThemeCache } from "./utils/clearLegacyThemeCache";
 
 const Toaster = lazy(() =>
   import("./components/ui/sonner").then(({ Toaster: Component }) => ({
@@ -41,6 +42,7 @@ function consumeTemporaryAccessKey() {
   );
 }
 
+void clearLegacyThemeCache();
 consumeTemporaryAccessKey();
 
 const App = () => {

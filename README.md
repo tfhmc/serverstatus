@@ -13,7 +13,7 @@
 
 ## 安装
 
-在 Komari 后台的主题管理页面上传仓库根目录生成的 `ServerStatus-v1.0.16.zip`，随后应用主题。ZIP 根目录包含：
+在 Komari 后台的主题管理页面上传仓库根目录生成的 `ServerStatus-v1.0.17.zip`，随后应用主题。ZIP 根目录包含：
 
 ```text
 komari-theme.json

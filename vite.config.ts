@@ -2,7 +2,6 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { visualizer } from "rollup-plugin-visualizer";
-import { VitePWA } from "vite-plugin-pwa";
 
 // https://vite.dev/config/
 import type { Plugin, UserConfig } from "vite";
@@ -60,90 +59,6 @@ export default defineConfig(({ mode }) => {
       localKomariThemePlugin(),
       react(),
       tailwindcss(),
-      VitePWA({
-        registerType: "autoUpdate",
-        includeAssets: ["favicon.ico", "assets/pwa-icon.png"],
-        manifest: {
-          name: "Komari Monitor",
-          short_name: "Komari Monitor",
-          description: "A simple server monitor tool",
-          theme_color: "#2563eb",
-          background_color: "#ffffff",
-          display: "standalone",
-          scope: base,
-          start_url: base,
-          icons: [
-            {
-              src: `${base}assets/pwa-icon.png`,
-              sizes: "192x192",
-              type: "image/png",
-              purpose: "maskable any",
-            },
-            {
-              src: `${base}assets/pwa-icon.png`,
-              sizes: "512x512",
-              type: "image/png",
-              purpose: "maskable any",
-            },
-          ],
-        },
-        workbox: {
-          globPatterns: [
-            "index.html",
-            "registerSW.js",
-            "assets/entry-*.js",
-            "assets/index-*.css",
-          ],
-          navigateFallbackDenylist: [
-            /^\/database-recovery(?:\/|$)/,
-            /^\/admin\/(?:database-migration|update\/1\.2\.7|metric-store\/restructure)(?:\/|$)/,
-          ],
-          runtimeCaching: [
-            {
-              urlPattern: /\/assets\/(?:entry|chunk)-[^/?]+\.js(?:\?.*)?$/i,
-              handler: "CacheFirst",
-              options: {
-                cacheName: "komari-scripts",
-                expiration: {
-                  maxEntries: 200,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /\/assets\/[^/?]+\.css(?:\?.*)?$/i,
-              handler: "CacheFirst",
-              options: {
-                cacheName: "komari-styles",
-                expiration: {
-                  maxEntries: 16,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /\/assets\/flags-4x3\/[^/?]+\.svg(?:\?.*)?$/i,
-              handler: "CacheFirst",
-              options: {
-                cacheName: "serverstatus-flags",
-                expiration: {
-                  maxEntries: 64,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-          ],
-        },
-      }),
       ...(process.env.ANALYZE === "true"
         ? [
             visualizer({

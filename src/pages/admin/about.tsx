@@ -92,7 +92,6 @@ export default function AboutPage() {
       "tw-animate-css",
       "typescript-eslint",
       "vite",
-      "vite-plugin-pwa",
       "github.com/UserExistsError/conpty",
       "github.com/blang/semver",
       "github.com/creack/pty",

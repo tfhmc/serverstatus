@@ -7,7 +7,7 @@ import {
   IconButton,
   Text,
 } from "@radix-ui/themes";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation /*useNavigate*/ } from "react-router-dom";
@@ -345,7 +345,7 @@ const AdminPanelBar = ({ content }: AdminPanelBarProps) => {
   }, [location.pathname, extraMenuItems, mergedBaseMenuItems]);
 
   // 侧边栏动画变体
-  const sidebarVariants = {
+  const sidebarVariants: Variants = {
     open: {
       width: isMobile ? "100vw" : "240px",
       opacity: 1,
@@ -367,7 +367,7 @@ const AdminPanelBar = ({ content }: AdminPanelBarProps) => {
   };
 
   // 内容区域动画变体
-  const contentVariants = {
+  const contentVariants: Variants = {
     open: {
       opacity: isMobile ? 0 : 1,
       x: isMobile ? "100%" : 0,

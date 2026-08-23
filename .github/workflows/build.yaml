@@ -3,12 +3,18 @@ name: Build Theme Release
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to receive the package
+        required: true
+        default: v1.0.16
 
 permissions:
   contents: write
 
 concurrency:
-  group: theme-release-${{ github.event.release.tag_name }}
+  group: theme-release-${{ github.event.release.tag_name || inputs.release_tag }}
   cancel-in-progress: false
 
 jobs:
@@ -23,7 +29,7 @@ jobs:
           node-version: "22"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Build package
         run: npm run -s pack
@@ -31,7 +37,7 @@ jobs:
       - name: Validate package
         shell: bash
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
           set -euo pipefail
           VERSION=$(node -p "require('./komari-theme.json').version")
@@ -51,5 +57,5 @@ jobs:
       - name: Upload package
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: gh release upload "$RELEASE_TAG" "$PACKAGE" --repo "$GITHUB_REPOSITORY" --clobber

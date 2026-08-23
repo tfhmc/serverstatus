@@ -11,6 +11,11 @@ interface ErrorBoundaryState {
   error: Error | null;
 }
 
+const isAssetLoadError = (error: Error) =>
+  /dynamically imported module|importing a module script failed|failed to load module script|error loading dynamically imported module|chunkloaderror|unable to preload css/i.test(
+    error.message,
+  );
+
 class ErrorBoundary extends React.Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
@@ -26,13 +31,13 @@ class ErrorBoundary extends React.Component<
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("Caught error in ErrorBoundary:", error, info);
+    if (isAssetLoadError(error)) window.__serverStatusRecoverAssets?.();
   }
 
   render() {
     if (this.state.hasError) {
       return (
         <div className="km-error-boundary flex flex-col items-center justify-center min-h-[300px] p-8 bg-gradient-to-br from-rose-50 to-red-50 border border-red-200 rounded-md shadow-md max-w-3xl mx-auto">
-          {/* Icon for visual emphasis */}
           <svg
             className="w-12 h-12 text-red-500 mb-4"
             fill="none"
@@ -48,17 +53,14 @@ class ErrorBoundary extends React.Component<
             />
           </svg>
 
-          {/* Title */}
           <h2 className="text-3xl font-semibold text-red-700 mb-3 tracking-tight">
             {i18n.t("errorBoundary.something_went_wrong", "Something Went Wrong")}
           </h2>
 
-          {/* Error Message */}
           <p className="text-red-600 text-lg mb-6 font-medium text-center">
             {this.state.error?.message || i18n.t("errorBoundary.unexpected_error", "An unexpected error occurred.")}
           </p>
 
-          {/* Error Details */}
           <details className="w-full max-w-xl">
             <summary className="cursor-pointer text-sm font-medium text-red-500 hover:text-red-700 transition-colors duration-200">
               {i18n.t("errorBoundary.view_error_details", "View Error Details")}
@@ -68,10 +70,13 @@ class ErrorBoundary extends React.Component<
             </pre>
           </details>
 
-          {/* Action Buttons */}
           <div className="mt-6 flex gap-4">
             <button
-              onClick={() => window.location.reload()}
+              onClick={() => {
+                if (!window.__serverStatusRecoverAssets?.(true)) {
+                  window.location.reload();
+                }
+              }}
               className="px-6 py-2 bg-red-600 text-white rounded-lg shadow hover:bg-red-700 transition-all duration-200 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50"
             >
               {i18n.t("errorBoundary.reload_page", "Reload Page")}

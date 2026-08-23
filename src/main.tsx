@@ -31,19 +31,20 @@ const Toaster = lazy(() =>
 function consumeTemporaryAccessKey() {
   const params = new URLSearchParams(window.location.search);
   const tempKey = params.get("temp_key");
-  if (!tempKey) return;
+  const hadRecoveryParam = params.has("__ss_reload");
+  params.delete("__ss_reload");
+  if (!tempKey && !hadRecoveryParam) return;
 
-  document.cookie = `temp_key=${tempKey}; path=/; max-age=${60 * 60 * 24 * 365 * 100}`;
-  params.delete("temp_key");
+  if (tempKey) {
+    document.cookie = `temp_key=${tempKey}; path=/; max-age=${60 * 60 * 24 * 365 * 100}`;
+    params.delete("temp_key");
+  }
   window.history.replaceState(
     {},
     document.title,
     `${window.location.pathname}${params.toString() ? `?${params}` : ""}${window.location.hash}`,
   );
 }
-
-void clearLegacyThemeCache();
-consumeTemporaryAccessKey();
 
 const App = () => {
   const restrictedPath = window.location.pathname.replace(/\/$/, "");
@@ -115,12 +116,19 @@ const App = () => {
   );
 };
 
-createRoot(document.getElementById("root")!).render(
-  <ErrorBoundary>
-    <StrictMode>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </StrictMode>
-  </ErrorBoundary>,
-);
+async function bootstrap() {
+  await clearLegacyThemeCache();
+  consumeTemporaryAccessKey();
+
+  createRoot(document.getElementById("root")!).render(
+    <ErrorBoundary>
+      <StrictMode>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </StrictMode>
+    </ErrorBoundary>,
+  );
+}
+
+void bootstrap();

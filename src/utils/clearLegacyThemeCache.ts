@@ -20,25 +20,32 @@ const isLegacyWorker = (worker: ServiceWorker | null) => {
 
 export async function clearLegacyThemeCache() {
   try {
-    if ("serviceWorker" in navigator) {
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(
-        registrations
-          .filter((registration) =>
-            [registration.active, registration.waiting, registration.installing].some(
-              isLegacyWorker,
-            ),
-          )
-          .map((registration) => registration.unregister()),
-      );
-    }
+    const cleanup = async () => {
+      if ("serviceWorker" in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(
+          registrations
+            .filter((registration) =>
+              [registration.active, registration.waiting, registration.installing].some(
+                isLegacyWorker,
+              ),
+            )
+            .map((registration) => registration.unregister()),
+        );
+      }
 
-    if ("caches" in window) {
-      const names = await window.caches.keys();
-      await Promise.all(
-        names.filter(isLegacyCache).map((name) => window.caches.delete(name)),
-      );
-    }
+      if ("caches" in window) {
+        const names = await window.caches.keys();
+        await Promise.all(
+          names.filter(isLegacyCache).map((name) => window.caches.delete(name)),
+        );
+      }
+    };
+
+    await Promise.race([
+      cleanup(),
+      new Promise<void>((resolve) => setTimeout(resolve, 1200)),
+    ]);
   } catch {
     return;
   }

@@ -2,10 +2,14 @@ name: Build Theme Release
 
 on:
   release:
-    types: [created]
+    types: [published]
 
 permissions:
   contents: write
+
+concurrency:
+  group: theme-release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -18,19 +22,34 @@ jobs:
         with:
           node-version: "22"
 
-      - run: npm install
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
 
-      - run: npm run -s pack
+      - name: Build package
+        run: npm run -s pack
 
-      - name: Resolve package
+      - name: Validate package
         shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
+          set -euo pipefail
           VERSION=$(node -p "require('./komari-theme.json').version")
           PACKAGE="ServerStatus-v${VERSION}.zip"
+
+          if [[ "$RELEASE_TAG" != "$VERSION" && "$RELEASE_TAG" != "v$VERSION" ]]; then
+            echo "Release tag $RELEASE_TAG does not match theme version $VERSION." >&2
+            exit 1
+          fi
+
           test -f "$PACKAGE"
+          unzip -Z1 "$PACKAGE" | grep -Fxq "komari-theme.json"
+          unzip -Z1 "$PACKAGE" | grep -Fxq "preview.png"
+          unzip -Z1 "$PACKAGE" | grep -Fxq "dist/index.html"
           echo "PACKAGE=$PACKAGE" >> "$GITHUB_ENV"
 
       - name: Upload package
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" "$PACKAGE" --clobber
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" "$PACKAGE" --repo "$GITHUB_REPOSITORY" --clobber

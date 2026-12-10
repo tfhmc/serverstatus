@@ -194,14 +194,19 @@
   box-shadow: 0 1px 10px rgba(0, 0, 0, 0.1);
 }
 
-.ss-theme.is-translucent .ss-panel {
-  background: color-mix(in srgb, var(--ss-panel) 82%, transparent);
-  backdrop-filter: blur(5px);
+.ss-theme.is-translucent .ss-panel,
+.ss-theme.is-translucent .ss-notice,
+.ss-theme.is-translucent .ss-message,
+.ss-theme.is-translucent .ss-empty {
+  background: color-mix(in srgb, var(--ss-panel) 68%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .ss-theme.is-translucent .ss-navbar {
-  background: color-mix(in srgb, var(--ss-nav) 86%, transparent);
-  backdrop-filter: blur(7px);
+  background: color-mix(in srgb, var(--ss-nav) 74%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .ss-table-scroll {
@@ -260,6 +265,102 @@
   background: transparent;
 }
 
+/* 首页顶部概览卡片 */
+.ss-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px 20px;
+}
+
+.ss-summary__item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ss-summary__item + .ss-summary__item {
+  padding-left: 18px;
+  border-left: 1px solid var(--ss-rule);
+}
+
+.ss-summary__label {
+  color: var(--ss-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ss-summary__value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 数值与单位分层：数字保持强调，单位弱化，避免 “973.44 GB” 整串过重 */
+.ss-summary__num {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ss-summary__unit {
+  margin-left: -1px;
+  color: var(--ss-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.ss-summary__value svg {
+  width: 13px;
+  height: 13px;
+  align-self: center;
+  stroke-width: 2.5;
+}
+
+.ss-summary__value.is-up svg {
+  color: #4cae4c;
+}
+
+.ss-summary__value.is-down svg {
+  color: #4992ff;
+}
+
+.ss-summary__value--online {
+  font-size: 20px;
+}
+
+.ss-summary__total {
+  margin-left: 2px;
+  color: var(--ss-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+@media (max-width: 900px) {
+  .ss-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+  }
+
+  /* 多行排布后横排分隔线失去意义，只在第二列保留竖线 */
+  .ss-summary__item + .ss-summary__item {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .ss-summary__item:nth-child(even) {
+    padding-left: 16px;
+    border-left: 1px solid var(--ss-rule);
+  }
+}
+
 .ss-node-row {
   cursor: pointer;
   outline: none;
@@ -277,6 +378,19 @@
 
 .ss-node-row:hover > td {
   background: var(--ss-hover);
+}
+
+/*
+ * 表格行默认用不透明底色，会整片盖住 .ss-panel 的半透明效果，
+ * 所以半透明模式下行底色透出面板底色，hover 用半透明高亮。
+ */
+.ss-theme.is-translucent .ss-node-row > td,
+.ss-theme.is-translucent .ss-expand-row > td {
+  background: transparent;
+}
+
+.ss-theme.is-translucent .ss-node-row:hover > td {
+  background: color-mix(in srgb, var(--ss-hover) 55%, transparent);
 }
 
 .ss-col-status {
@@ -792,6 +906,37 @@
   .ss-button {
     margin: 8px 0 0;
     display: inline-flex;
+  }
+
+  /* 移动端：.ss-panel 的 padding 已被置零，这里单独给概览卡片补回内边距并改 2×2 布局 */
+  .ss-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+    padding: 12px 14px;
+  }
+
+  .ss-summary__label {
+    font-size: 11px;
+  }
+
+  .ss-summary__value {
+    font-size: 15px;
+  }
+
+  .ss-summary__num {
+    font-size: 15px;
+  }
+
+  .ss-summary__unit {
+    font-size: 11px;
+  }
+
+  .ss-summary__value--online {
+    font-size: 17px;
+  }
+
+  .ss-summary__total {
+    font-size: 12px;
   }
 
   .ss-network-panel {

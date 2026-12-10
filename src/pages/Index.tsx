@@ -4,6 +4,7 @@ import Loading from "@/components/loading";
 import { useLiveData } from "@/contexts/LiveDataContext";
 import { useNodeList } from "@/contexts/NodeListContext";
 import ServerTable from "@/theme-server-status/ServerTable";
+import SummaryCard from "@/theme-server-status/SummaryCard";
 import { useServerStatusSettings } from "@/theme-server-status/SettingsContext";
 
 const EMPTY_LIVE_DATA = { online: [], data: {} };
@@ -46,6 +47,13 @@ export default function Index() {
 
   return (
     <div className="ss-home">
+      {hasNodes && (
+        <SummaryCard
+          nodes={nodeList ?? []}
+          liveData={live_data?.data ?? EMPTY_LIVE_DATA}
+          chinese={chinese}
+        />
+      )}
       {hasNodes && pageError && (
         <div className="ss-notice" role="alert">
           {pageError}
